@@ -1,0 +1,7 @@
+{
+  "domain": "enterprise-attack",
+  "version": "20.1",
+  "sha256": "539a843a7b53ed9749740b2123dddae3726b1a4831841c32aca740b011b910b5",
+  "sourceUrl": "https://raw.githubusercontent.com/mitre-attack/attack-stix-data/master/enterprise-attack/enterprise-attack-20.1.json",
+  "index": "enterprise-attack-20.1.index.json"
+}

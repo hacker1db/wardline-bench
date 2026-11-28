@@ -9,3 +9,6 @@ ui/.vercel/
 bench/tasks/private/
 results/
 ui/src/lib/server/results.json
+# Only the locked index is committed; --compare side indexes stay local.
+bench/attack/data/*
+!bench/attack/data/enterprise-attack-20.1.index.json

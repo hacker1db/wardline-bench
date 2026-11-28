@@ -22,6 +22,10 @@ jobs:
         with:
           node-version: 24
       - run: node --test "bench/**/*.test.mjs"
+      - name: ATT&CK reference mappings valid for locked dataset
+        run: node bench/attack/report.mjs --validate > /dev/null
+      - name: Newer ATT&CK release available? (read-only, non-blocking)
+        run: node bench/attack/check-update.mjs
       - run: npm ci && npm run check && npm run build
         working-directory: ui
 
