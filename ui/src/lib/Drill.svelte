@@ -81,6 +81,52 @@
 							</ol>
 						{/if}
 
+						{#if t.attack}
+							{@const a = t.attack}
+							<section class="attack" aria-label="MITRE ATT&CK">
+								<p class="k">MITRE ATT&CK {a.dataset.version} · tactic labels show each technique's role here, not a fixed order</p>
+								{#each ['observed', 'hypothesized'] as kind}
+									{@const ms = a.mappings.filter((m) => m.kind === kind)}
+									{#if ms.length}
+										<p class="attack-kind" class:hyp={kind === 'hypothesized'}>{kind}</p>
+										<ul class="maps">
+											{#each ms as m}
+												<li>
+													<code>{m.technique}</code>
+													<span>{m.name}</span>
+													<span class="dim">{m.tactic ?? '—'}</span>
+													<span class="dim">{pct(m.confidence)}%</span>
+													<span class="ev">{#each m.evidence as e}<code>{e}</code>{/each}</span>
+													<span class="status" class:proposed={m.status !== 'reviewed'} title="{m.source.kind}: {m.source.ref}">{m.status}</span>
+												</li>
+											{/each}
+										</ul>
+									{/if}
+								{/each}
+								<p class="k">model mapped</p>
+								<p class="model-map">
+									{#each a.model as m}
+										<code class:fake={!m.valid} title={m.revokedBy ? `revoked, use ${m.revokedBy}` : (m.name ?? 'not in dataset')}>{m.technique}</code>
+									{:else}
+										<em class="dim">none</em>
+									{/each}
+								</p>
+								{#if a.gaps.length}
+									<p class="k">coverage gaps</p>
+									<ul class="gaps">
+										{#each a.gaps as g}
+											<li class:hyp={g.kind === 'hypothesized'}>
+												<code>{g.technique}</code> {g.name}
+												<span class="bad">{g.issues.join(', ')}</span>
+												{#if g.suggestedMitigations.length}<span class="dim">mitigate {g.suggestedMitigations.join(' ')}</span>{/if}
+												{#if g.suggestedDetections.length}<span class="dim">detect {g.suggestedDetections.join(' ')}</span>{/if}
+											</li>
+										{/each}
+									</ul>
+								{/if}
+							</section>
+						{/if}
+
 						{#if t.answer?.remediation}
 							<p class="verdict"><span class="k">remediation</span>{t.answer.remediation}</p>
 						{/if}
@@ -300,7 +346,84 @@
 		margin: 0;
 	}
 
+	.attack {
+		border-top: 1px solid var(--rule);
+		padding-top: 12px;
+		display: grid;
+		gap: 8px;
+	}
+	.attack-kind {
+		margin: 0;
+		font-size: 11px;
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		border-left: 3px solid var(--c);
+		padding-left: 8px;
+	}
+	.attack-kind.hyp {
+		border-left-style: dashed;
+		color: var(--ink-dim);
+	}
+	.maps,
+	.gaps {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: 4px;
+	}
+	.maps li {
+		display: grid;
+		grid-template-columns: 82px 1fr auto 40px auto 70px;
+		gap: 10px;
+		align-items: center;
+	}
+	.maps code,
+	.model-map code,
+	.gaps code {
+		border: 1px solid var(--rule);
+		padding: 0 4px;
+		font-size: 11px;
+	}
+	.model-map {
+		margin: 0;
+		display: flex;
+		gap: 6px;
+		flex-wrap: wrap;
+	}
+	.model-map code.fake {
+		color: var(--bad);
+		border-color: var(--bad);
+		text-decoration: line-through;
+	}
+	.gaps li {
+		display: flex;
+		gap: 10px;
+		flex-wrap: wrap;
+	}
+	.gaps li.hyp {
+		opacity: 0.75;
+	}
+	.dim {
+		color: var(--ink-dim);
+	}
+	.status {
+		font-size: 11px;
+		text-align: right;
+	}
+	.status.proposed {
+		color: var(--signal);
+	}
+
 	@media (max-width: 860px) {
+		.maps li {
+			grid-template-columns: 82px 1fr 40px;
+		}
+		.maps li > :nth-child(3),
+		.maps li > :nth-child(5),
+		.maps li > :nth-child(6) {
+			display: none;
+		}
 		.row {
 			grid-template-columns: 1fr 46px 40px;
 		}
