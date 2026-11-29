@@ -1,4 +1,5 @@
 import { WorkOS } from '@workos-inc/node';
+import { checkAuthEnv } from './env.ts';
 
 export const SESSION_COOKIE = 'wl_session';
 export const STATE_COOKIE = 'wl_oauth_state';
@@ -6,6 +7,8 @@ export const STATE_COOKIE = 'wl_oauth_state';
 // Read at request time from the server environment (Vercel env vars). Never bundled to the client.
 function config() {
 	const e = process.env;
+	const status = checkAuthEnv(e);
+	if (status.state !== 'configured') throw new Error(`WorkOS auth not usable in ${status.env}: ${status.problems.join('; ')}`);
 	const sealKey = e.WORKOS_COOKIE_PASSWORD ?? '';
 	if (!e.WORKOS_API_KEY || !e.WORKOS_CLIENT_ID || sealKey.length < 32) {
 		throw new Error('WorkOS auth is not configured: need WORKOS_API_KEY, WORKOS_CLIENT_ID and a 32+ char WORKOS_COOKIE_PASSWORD');
