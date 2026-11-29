@@ -2,9 +2,9 @@ import { redirect } from '@sveltejs/kit';
 import type { Handle } from '@sveltejs/kit/hooks';
 import { SESSION_COOKIE, cookieOpts, isAllowed, readSession } from '#lib/server/auth.ts';
 
-// Every route except /auth/* requires a WorkOS session for an allowlisted email.
+// Every route except /auth/* and /healthz requires a WorkOS session for an allowlisted email.
 export const handle: Handle = async ({ event, resolve }) => {
-	if (event.url.pathname.startsWith('/auth/')) return resolve(event);
+	if (event.url.pathname.startsWith('/auth/') || event.url.pathname === '/healthz') return resolve(event);
 
 	const { user, resealed } = await readSession(event.cookies.get(SESSION_COOKIE)).catch(() => ({ user: null, resealed: null }));
 	if (!user) redirect(303, '/auth/login');

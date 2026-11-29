@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  deployment_status:
   schedule:
     - cron: "17 6 * * 1"
   workflow_dispatch:
@@ -13,6 +14,7 @@ permissions:
 
 jobs:
   test:
+    if: github.event_name != 'deployment_status'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -21,11 +23,28 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
-      - run: node --test "bench/**/*.test.mjs"
+      - run: node --test "bench/**/*.test.mjs" "ui/src/**/*.test.ts"
       - run: npm ci && npm run check && npm run build
         working-directory: ui
 
+  # Runs when Vercel reports a successful non-production deployment (needs the Git link; see docs/environments.md).
+  # Exit 2 means Deployment Protection blocked the app; that fails the job so it is never silently skipped.
+  preview-smoke:
+    if: github.event_name == 'deployment_status' && github.event.deployment_status.state == 'success' && github.event.deployment.environment != 'Production'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - run: node scripts/smoke.mjs "$URL"
+        env:
+          URL: ${{ github.event.deployment_status.environment_url }}
+
   codeql:
+    if: github.event_name != 'deployment_status'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -44,6 +63,7 @@ jobs:
           category: /language:javascript-typescript
 
   supply-chain:
+    if: github.event_name != 'deployment_status'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
