@@ -1,0 +1,7 @@
+{
+  "description": "Minimum versions every copy of a package in a lockfile must meet. Add an entry when an advisory is fixed by an override or a transitive bump; remove it once every parent's own range excludes the vulnerable versions.",
+  "lockfiles": ["ui/package-lock.json"],
+  "floors": {
+    "tar": { "min": "8.0.2", "advisories": "18 Dependabot alerts, issue #11", "remove_when": "@mapbox/node-pre-gyp depends on tar >= 8.0.2" }
+  }
+}
