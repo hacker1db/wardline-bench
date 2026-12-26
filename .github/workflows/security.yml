@@ -21,7 +21,12 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
-      - run: node --test "bench/**/*.test.mjs"
+      - run: node --test "bench/**/*.test.mjs" "scripts/*.test.mjs"
+      - name: Dependency floors (lockfile preflight)
+        run: node scripts/dependency-floors.mjs
+      - name: npm audit gate (high/critical, incl. build-time deps)
+        run: npm audit --audit-level=high
+        working-directory: ui
       - run: npm ci && npm run check && npm run build
         working-directory: ui
 

@@ -31,5 +31,10 @@
 	},
 	"dependencies": {
 		"@workos-inc/node": "^12.4.0"
+	},
+	"overrides": {
+		"@mapbox/node-pre-gyp": {
+			"tar": "^8.0.2"
+		}
 	}
 }
