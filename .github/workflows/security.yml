@@ -61,7 +61,7 @@ jobs:
           format: cyclonedx-json
           output-file: sbom.cdx.json
       - name: Vulnerabilities in SBOM (grype)
-        uses: anchore/scan-action@1638637db639e0ade3258b51db49a9a137574c3e # v6
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
         with:
           sbom: sbom.cdx.json
           fail-build: true
